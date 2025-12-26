@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>CelebrateMate</title>
+        <style>
+            body{
+                font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+                background: linear-gradient(to right, #fce4ec, #e3f2fd);
+                margin:0;
+                padding:0;
+            }
+            .container{
+                max-width: 500px;
+                margin: 50px auto;
+                background: white;
+                padding: 20px;
+                border-radius: 15px;
+                box-shadow: 0 0 10px rgba(0,0,0,0.1);;
+            }
+            h1{
+                text-align:center;
+                color: #8e24aa;
+            }
+            input,select,button{
+                width: 100%;
+                padding: 10px;
+                margin: 10px 0;
+                border: 1px solid #ccc;
+                border-radius: 8px;
+            }
+            button{
+                background-color: #8e24aa;
+                color: white;
+                cursor: pointer;
+            }
+            ul{
+                list-style: none;
+                padding: 0;
+            }
+            li{
+                background: #f1f8e9;
+                padding: 10px;
+                margin: 5px 0;
+                border-radius: 8px;
+                display: flex;
+                justify-content: space-between;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>CelebrateMate</h1>
+            <form id="reminderForm">
+                <input type="text" id="name" placeholder="Contact Name" required>
+                <input type="date" id="date" required>
+                <select id="type">
+                    <option value="birthday">Birthday</option>
+                    <option value="anniversary">Anniversary</option>
+                </select>
+                <button type="submit">Add reminder</button>
+            </form>
+            <h2>Upcoming rminders</h2>
+            <ul id="reminderList"></ul>
+        </div>
+        <script>
+            const form= document.getElementById("reminderForm");
+            const reminderList=document.getElementById("reminderList");
+            async function fetchContats(){
+                const res= await fetch("http://localhost:5000/api/reminders/contacts");
+                const contacts= await res.json();
+                reminderList.innerHTML="";
+                contacts.forEach(c => {
+                    const li = document.createElement("li");
+                    li.innerHTML = `<span>${c.name} (${c.type})</span><span>${new Date(c.date).toLocaleDateString()}</span>`;
+                    reminderList.appendChild(li);
+                });
+            }
+            form.addEventListener("submit",async(e)=>{
+                e.preventDefault();
+                const contact= {
+                    userId: "1",
+                    name:document.getElementById("name").value,
+                    date: document.getElementById("date").value,
+                    type: document.getElementById("type").value
+                };
+                await fetch("http://localhost:5000/api/reminders/add",{
+                    method:"POST",
+                    headers:{"Content-Type":"application/json"},
+                    body: JSON.stringify(contact)
+                });
+                form.reset();
+                fetchContats();
+            });
+            window.onload= fetchContats;
+        </script>
+    </body>
+</html>
